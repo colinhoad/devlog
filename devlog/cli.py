@@ -36,15 +36,29 @@ def _parse_since(value: str) -> datetime:
 @click.option("--limit", "-n", default=20, show_default=True, help="Max entries to show.")
 @click.option("--tag", "-t", multiple=True, help="Filter to entries with any of these tags (repeatable).")
 @click.option("--since", default=None, help="Only entries after this point: 1h, 2d, 1w or YYYY-MM-DD.")
-def list_cmd(limit: int, tag: tuple[str, ...], since: str | None) -> None:
+@click.option("--full", is_flag=True, default=False, help="Show entry UUIDs as the first column.")
+def list_cmd(limit: int, tag: tuple[str, ...], since: str | None, full: bool) -> None:
     """List recent entries."""
     since_dt = _parse_since(since) if since else None
     entries = store.list_entries(limit, tags=list(tag) or None, since=since_dt)
     if not entries:
         click.echo("No entries yet. Try: devlog add \"did something\"")
         return
+    formatter = fmt.format_entry_full if full else fmt.format_entry
     for entry in reversed(entries):
-        click.echo(fmt.format_entry(entry))
+        click.echo(formatter(entry))
+
+
+@cli.command()
+@click.argument("entry_id")
+def delete(entry_id: str) -> None:
+    """Remove a log entry by UUID."""
+    deleted = store.delete_entry(entry_id)
+    if deleted:
+        click.echo(f"Deleted entry {entry_id}.")
+    else:
+        click.echo(f"No entry found with id {entry_id}.", err=True)
+        raise SystemExit(1)
 
 
 @cli.command()

@@ -103,3 +103,26 @@ def test_filter_by_since_and_tag_combined():
     entries = store.list_entries(tags=["work"], since=since)
     assert len(entries) == 1
     assert entries[0]["message"] == "bug fix"
+
+
+def test_delete_entry_removes_correct_entry():
+    a = store.add_entry("keep me", ["work"])
+    b = store.add_entry("delete me", ["work"])
+    result = store.delete_entry(b["id"])
+    assert result is True
+    entries = store.list_entries()
+    assert len(entries) == 1
+    assert entries[0]["id"] == a["id"]
+
+
+def test_delete_entry_returns_false_for_unknown_id():
+    store.add_entry("only entry", [])
+    result = store.delete_entry("00000000-0000-0000-0000-000000000000")
+    assert result is False
+    assert len(store.list_entries()) == 1
+
+
+def test_delete_entry_persists():
+    entry = store.add_entry("to be deleted", [])
+    store.delete_entry(entry["id"])
+    assert store.list_entries() == []

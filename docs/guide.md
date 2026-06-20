@@ -54,7 +54,7 @@ Added: just now  Bumped lodash to fix CVE-2024-1234 (acme-api) [security]
 ### `list` — View recent entries
 
 ```
-devlog list [--limit <n>] [--tag <tag>] [--since <time>]
+devlog list [--limit <n>] [--tag <tag>] [--since <time>] [--full]
 ```
 
 Shows your most recent entries, newest last. Defaults to the last 20.
@@ -66,6 +66,7 @@ Shows your most recent entries, newest last. Defaults to the last 20.
 | `--limit` / `-n` | 20 | Max number of entries to show |
 | `--tag` / `-t` | — | Filter to entries with any of these tags (repeatable) |
 | `--since` | — | Only show entries after this point (see formats below) |
+| `--full` | — | Show entry UUIDs as the first column (useful with `delete`) |
 
 **`--since` formats**
 
@@ -98,6 +99,9 @@ devlog list --since 1w --tag security
 
 # Entries since a specific date
 devlog list --since 2026-06-01
+
+# Show UUIDs (for use with delete)
+devlog list --full
 ```
 
 **Output**
@@ -107,6 +111,34 @@ devlog list --since 2026-06-01
 1d ago   Reviewed Alice's PR on the payments service [review]
 2h ago   Bumped lodash to fix CVE-2024-1234 (acme-api) [security]
 just now Fixed the null pointer in the auth middleware
+```
+
+**Output with `--full`**
+
+```
+a3f1c2d4-e5b6-7890-abcd-ef1234567890  3d ago   Wrote unit tests [testing] [backend]
+b7e9f012-3456-7890-abcd-ef1234567890  1d ago   Reviewed Alice's PR [review]
+c1d2e3f4-5678-90ab-cdef-123456789012  just now Fixed the null pointer [backend]
+```
+
+---
+
+### `delete` — Remove an entry
+
+```
+devlog delete <UUID>
+```
+
+Permanently removes the entry with the given UUID. Use `devlog list --full` to find a UUID.
+
+**Example**
+
+```bash
+devlog list --full
+# a3f1c2d4-...  2h ago  Fixed the null pointer [backend]
+
+devlog delete a3f1c2d4-e5b6-7890-abcd-ef1234567890
+# Deleted entry a3f1c2d4-e5b6-7890-abcd-ef1234567890.
 ```
 
 ---

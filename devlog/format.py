@@ -21,6 +21,10 @@ def format_entry(entry: Entry) -> str:
     return f"{_relative_time(entry['timestamp'])}  {entry['message']}{project}{tags}"
 
 
+def format_entry_full(entry: Entry) -> str:
+    return f"{entry['id']}  {format_entry(entry)}"
+
+
 def format_summary(entries: list[Entry]) -> str:
     if not entries:
         return "No entries this week."

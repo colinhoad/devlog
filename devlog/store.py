@@ -55,6 +55,15 @@ def list_entries(
     return entries[-limit:]
 
 
+def delete_entry(entry_id: str) -> bool:
+    entries = _load()
+    filtered = [e for e in entries if e["id"] != entry_id]
+    if len(filtered) == len(entries):
+        return False
+    _save(filtered)
+    return True
+
+
 def entries_this_week() -> list[Entry]:
     now = datetime.now(timezone.utc)
     week_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
