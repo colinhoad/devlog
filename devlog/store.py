@@ -13,6 +13,7 @@ class Entry(TypedDict):
     timestamp: str
     message: str
     tags: list[str]
+    project: str | None
 
 
 def _load() -> list[Entry]:
@@ -26,21 +27,32 @@ def _save(entries: list[Entry]) -> None:
     STORE_PATH.write_text(json.dumps(entries, indent=2))
 
 
-def add_entry(message: str, tags: list[str]) -> Entry:
+def add_entry(message: str, tags: list[str], project: str | None = None) -> Entry:
     entries = _load()
     entry: Entry = {
         "id": str(uuid.uuid4()),
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "message": message,
         "tags": tags,
+        "project": project,
     }
     entries.append(entry)
     _save(entries)
     return entry
 
 
-def list_entries(limit: int = 20) -> list[Entry]:
-    return _load()[-limit:]
+def list_entries(
+    limit: int = 20,
+    tags: list[str] | None = None,
+    since: datetime | None = None,
+) -> list[Entry]:
+    entries = _load()
+    if since is not None:
+        entries = [e for e in entries if datetime.fromisoformat(e["timestamp"]) >= since]
+    if tags:
+        tag_set = set(tags)
+        entries = [e for e in entries if tag_set & set(e["tags"])]
+    return entries[-limit:]
 
 
 def entries_this_week() -> list[Entry]:

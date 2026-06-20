@@ -16,8 +16,9 @@ def _relative_time(iso: str) -> str:
 
 
 def format_entry(entry: Entry) -> str:
+    project = (f" ({entry['project']})" if entry.get("project") else "")
     tags = (" " + " ".join(f"[{t}]" for t in entry["tags"])) if entry["tags"] else ""
-    return f"{_relative_time(entry['timestamp'])}  {entry['message']}{tags}"
+    return f"{_relative_time(entry['timestamp'])}  {entry['message']}{project}{tags}"
 
 
 def format_summary(entries: list[Entry]) -> str:
